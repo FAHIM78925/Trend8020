@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Trend8020 — Spot Trends Before Everyone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ac:#00F5A0;--ac2:#00c47f;--ac3:rgba(0,245,160,.08);--ac4:rgba(0,245,160,.2);
+  --bg:#080808;--bg2:#111113;--bg3:#18181b;--bg4:#1f1f23;
+  --border:#252528;--border2:#303035;--border3:#3a3a40;
+  --text:#f2f2f4;--text2:#8a8a94;--text3:#4a4a54;
+  --red:#ff4d4d;--amber:#ffb347;
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+  --r8:8px;--r12:12px;--r16:16px;--r20:20px;--r99:99px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border3)}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--fb);cursor:pointer;border:none;outline:none;background:none}
+input,textarea,select{font-family:var(--fb);outline:none;color:var(--text)}
+
+/* ── Keyframes ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes barFill{from{width:0}to{width:var(--w)}}
+@keyframes dot{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* ── Utilities ── */
+.fu{animation:fadeUp .5s ease both}
+.fi{animation:fadeIn .3s ease both}
+.ac{color:var(--ac)}
+.muted{color:var(--text2)}
+
+/* ── Badge ── */
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--ac3);border:1px solid var(--ac4);color:var(--ac);font-size:11px;font-weight:700;padding:4px 11px;border-radius:var(--r99);letter-spacing:.06em;font-family:var(--fh)}
+.badge-amber{background:rgba(255,179,71,.08);border-color:rgba(255,179,71,.25);color:var(--amber)}
+.badge-red{background:rgba(255,77,77,.1);border-color:rgba(255,77,77,.3);color:var(--red);font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r99);font-family:var(--fh);display:inline-block}
+
+/* ── Buttons ── */
+.btn{padding:10px 22px;border-radius:var(--r8);font-size:13px;font-weight:600;font-family:var(--fh);letter-spacing:.03em;transition:all .18s;cursor:pointer}
+.btn-ac{background:var(--ac);color:#000}.btn-ac:hover{background:var(--ac2);transform:translateY(-1px)}
+.btn-ac:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-ghost{border:1px solid var(--border2);color:var(--text2)}.btn-ghost:hover{border-color:var(--ac);color:var(--ac)}
+.btn-sm{padding:8px 16px;font-size:12px}
+.btn-lg{padding:13px 28px;font-size:15px;border-radius:var(--r12)}
+.btn-full{width:100%}
+
+/* ── Tag pills ── */
+.tag{display:inline-block;background:var(--bg3);color:var(--text2);font-size:11px;padding:3px 10px;border-radius:var(--r99);border:1px solid var(--border);font-family:var(--fh);letter-spacing:.04em;cursor:pointer;transition:all .15s}
+.tag:hover,.tag.active{border-color:var(--ac);color:var(--ac)}
+
+/* ── Nav ── */
+#nav{position:fixed;top:0;left:0;right:0;z-index:200;height:58px;display:flex;align-items:center;padding:0 32px;justify-content:space-between;transition:all .3s}
+#nav.scrolled{background:rgba(8,8,8,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:8px;cursor:pointer}
+.nav-logo-box{width:28px;height:28px;background:var(--ac);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.nav-logo-box span{font-family:var(--fh);font-weight:800;font-size:13px;color:#000}
+.nav-brand{font-family:var(--fh);font-weight:700;font-size:17px;letter-spacing:-.02em}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-link{color:var(--text2);font-size:13px;font-weight:500;transition:color .2s;cursor:pointer}
+.nav-link:hover,.nav-link.active{color:var(--text)}
+.nav-cta{padding:7px 18px;font-size:12px}
+
+/* ── Pages ── */
+.page{display:none}.page.active{display:block}
+
+/* ── Hero ── */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 24px 80px;text-align:center;position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:64px 64px;opacity:.18;pointer-events:none}
+.hero-glow{position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:700px;height:500px;background:radial-gradient(ellipse,rgba(0,245,160,.07) 0%,transparent 65%);pointer-events:none}
+.hero-inner{position:relative;max-width:760px}
+.hero-h1{font-family:var(--fh);font-size:clamp(44px,8vw,96px);font-weight:800;line-height:.96;letter-spacing:-.04em;margin-bottom:28px}
+.hero-sub{color:var(--text2);font-size:clamp(15px,2vw,18px);max-width:480px;margin:0 auto 52px;line-height:1.8;font-weight:300}
+.search-wrap{display:flex;gap:10px;max-width:560px;margin:0 auto;background:var(--bg2);border:1px solid var(--border3);border-radius:var(--r12);padding:6px;transition:border-color .25s}
+.search-wrap:focus-within{border-color:var(--ac4)}
+.search-input{flex:1;background:none;border:none;color:var(--text);font-size:15px;padding:9px 14px}
+.search-input::placeholder{color:var(--text3)}
+.quick-tags{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+/* ── Stats bar ── */
+.stats-bar{display:flex;gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2)}
+.stat-item{flex:1;padding:18px 24px;text-align:center;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--ac)}
+.stat-label{font-size:11px;color:var(--text3);letter-spacing:.06em;margin-top:2px;font-family:var(--fh)}
+
+/* ── Section ── */
+.section{padding:80px 24px;max-width:1240px;margin:0 auto}
+.section-head{margin-bottom:48px}
+.section-head h2{font-family:var(--fh);font-size:clamp(26px,4vw,44px);font-weight:800;letter-spacing:-.03em;margin-bottom:10px}
+.section-head p{color:var(--text2);max-width:480px;line-height:1.8}
+.section-head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ── Filter bar ── */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── Product Grid ── */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+
+/* ── Product Card ── */
+.pcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r16);overflow:hidden;transition:all .22s;cursor:pointer;animation:fadeUp .45s ease both}
+.pcard:hover{border-color:var(--border3);transform:translateY(-5px);background:var(--bg3)}
+.pcard-img{position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--bg3)}
+.pcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s;opacity:.82}
+.pcard:hover .pcard-img img{transform:scale(1.06)}
+.pcard-badge{position:absolute;top:12px;right:12px;background:rgba(8,8,8,.75);backdrop-filter:blur(10px);border:1px solid var(--border2);border-radius:var(--r8);padding:4px 10px;font-size:11px;font-family:var(--fh);color:var(--ac);font-weight:700}
+.pcard-stock{position:absolute;bottom:12px;left:12px}
+.pcard-body{padding:16px 16px 18px}
+.pcard-tags{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.pcard-name{font-family:var(--fh);font-size:15px;font-weight:700;line-height:1.3;margin-bottom:12px}
+.viral-bar-wrap{margin-bottom:8px}
+.viral-bar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.viral-bar-label{font-size:10px;color:var(--text3);font-family:var(--fh);letter-spacing:.07em}
+.viral-bar-score{font-size:13px;font-weight:800;font-family:var(--fh)}
+.viral-bar-track{height:3px;background:var(--bg4);border-radius:99px;overflow:hidden}
+.viral-bar-fill{height:100%;border-radius:99px;transition:width .9s ease}
+.pcard-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.pcard-price{font-family:var(--fh);font-size:18px;font-weight:800}
+.pcard-original{font-size:12px;color:var(--text3);text-decoration:line-through;margin-left:6px}
+
+/* ── How It Works ── */
+.hiw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.hiw-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r16);padding:28px;position:relative;overflow:hidden;transition:border-color .2s}
+.hiw-card:hover{border-color:var(--border3)}
+.hiw-num{position:absolute;top:16px;right:18px;font-family:var(--fh);font-size:48px;font-weight:800;opacity:.05;line-height:1;color:var(--text)}
+.hiw-icon{font-size:26px;margin-bottom:14px;display:block}
+.hiw-title{font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:8px}
+.hiw-desc{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* ── Request page ── */
+.request-wrap{max-width:620px;margin:0 auto;padding:120px 24px 80px}
+.req-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r20);padding:32px}
+.req-icon{width:44px;height:44px;background:var(--ac3);border:1px solid var(--ac4);border-radius:var(--r12);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--r12);padding:28px 20px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:18px}
+.drop-zone:hover,.drop-zone.over{border-color:var(--ac4)}
+.drop-zone.filled{border-color:var(--ac);background:var(--ac3)}
+.prog-bar{height:3px;background:var(--bg4);border-radius:99px;margin-bottom:16px;overflow:hidden}
+.prog-fill{height:100%;background:var(--ac);border-radius:99px;transition:width .15s}
+
+/* ── Fields ── */
+.field{margin-bottom:16px}
+.field-label{display:block;font-size:10px;font-family:var(--fh);letter-spacing:.07em;color:var(--text3);margin-bottom:6px}
+.field-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r8);padding:10px 14px;font-size:14px;color:var(--text);transition:border-color .2s}
+.field-input:focus{border-color:var(--ac4)}
+textarea.field-input{resize:vertical;min-height:80px;line-height:1.6}
+select.field-input{cursor:pointer}
+.field-row{display:flex;gap:10px}
+.field-row .field{flex:1;margin-bottom:0}
+
+/* ── Payment picker ── */
+.pay-btns{display:flex;gap:8px}
+.pay-btn{flex:1;padding:9px 12px;border-radius:var(--r8);border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-family:var(--fh);font-size:13px;font-weight:700;cursor:pointer;transition:all .18s}
+.pay-btn.active{border-color:var(--ac);background:var(--ac3);color:var(--ac)}
+
+/* ── Pre-order Modal ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);z-index:500;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex;animation:fadeIn .2s ease}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r20);max-width:480px;width:100%;max-height:92vh;overflow-y:auto;animation:fadeUp .25s ease}
+.modal-inner{padding:28px}
+.modal-close{background:none;border:none;color:var(--text3);font-size:22px;line-height:1;cursor:pointer;padding:4px;transition:color .15s}
+.modal-close:hover{color:var(--text)}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.prod-pill{display:flex;gap:12px;background:var(--bg3);border-radius:var(--r12);padding:12px;margin-bottom:20px;align-items:center}
+.prod-pill img{width:56px;height:56px;border-radius:var(--r8);object-fit:cover;flex-shrink:0}
+.notice{display:flex;gap:10px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.2);border-radius:var(--r8);padding:11px 14px;margin-bottom:20px;font-size:12px;color:var(--amber);line-height:1.7}
+.notice-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.error-msg{color:var(--red);font-size:12px;margin-bottom:12px}
+
+/* ── Order summary ── */
+.order-summary{background:var(--bg3);border-radius:var(--r12);padding:16px;margin-bottom:24px}
+.summary-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+.summary-row:last-child{border-bottom:none}
+.summary-key{color:var(--text3)}
+.summary-val{font-weight:600;font-family:var(--fh);font-size:12px}
+.success-icon{width:64px;height:64px;background:var(--ac3);border:2px solid var(--ac);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:26px}
+
+/* ── "No results" / Find It For Me ── */
+.noresult{text-align:center;padding:64px 0 32px}
+.noresult-icon{font-size:48px;margin-bottom:16px}
+.success-state{background:var(--ac3);border:1px solid var(--ac4);border-radius:var(--r16);padding:32px;text-align:center}
+
+/* ── Footer ── */
+footer{border-top:1px solid var(--border);padding:56px 24px 32px;max-width:1240px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px}
+.footer-col-title{font-size:11px;font-family:var(--fh);color:var(--text3);letter-spacing:.06em;margin-bottom:16px}
+.footer-link{font-size:13px;color:var(--text2);margin-bottom:10px;cursor:pointer;transition:color .15s;display:block}
+.footer-link:hover{color:var(--text)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:1px solid var(--border);padding-top:24px}
+.footer-copy{font-size:12px;color:var(--text3)}
+
+/* ── Spinner ── */
+.spinner{width:18px;height:18px;border:2px solid rgba(0,0,0,.2);border-top-color:#000;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .footer-grid{grid-template-columns:1fr 1fr;gap:28px}
+  .stats-bar{flex-wrap:wrap}
+  .stat-item{min-width:50%;border-bottom:1px solid var(--border)}
+  #nav{padding:0 16px}
+  .nav-links .btn-ghost{display:none}
+}
+@media(max-width:600px){
+  .footer-grid{grid-template-columns:1fr}
+  .product-grid{grid-template-columns:1fr}
+  .hiw-grid{grid-template-columns:1fr}
+  .hero-h1{font-size:42px}
+  .section{padding:60px 16px}
+  .modal-inner{padding:20px}
+  .field-row{flex-direction:column;gap:0}
+  .field-row .field{margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-box"><span>T</span></div>
+    <span class="nav-brand">Trend<span class="ac">8020</span></span>
+  </div>
+  <div class="nav-links">
+    <span class="nav-link active" id="nl-home" onclick="showPage('home')">Trending</span>
+    <span class="nav-link" id="nl-request" onclick="showPage('request')">Request Item</span>
+    <button class="btn btn-ghost btn-sm nav-link" onclick="showPage('home')">Shop Now</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="badge fu" style="margin-bottom:20px;animation-delay:.05s">⚡ Live Viral Tracker · Updated Every Hour</div>
+      <h1 class="hero-h1 fu" style="animation-delay:.12s">
+        Spot Trends.<br><span class="ac">Before Everyone.</span>
+      </h1>
+      <p class="hero-sub fu" style="animation-delay:.2s">
+        We track what's exploding on TikTok, Instagram &amp; Twitter. Pre-order before it sells out in Bangladesh.
+      </p>
+      <div class="search-wrap fu" style="animation-delay:.28s">
+        <input id="search-input" class="search-input" placeholder="What's viral today?" oninput="filterProducts()" onkeydown="if(event.key==='Enter')scrollToGrid()"/>
+        <button class="btn btn-ac btn-sm" onclick="scrollToGrid()">Search</button>
+      </div>
+      <div class="quick-tags fu" style="animation-delay:.34s">
+        <span class="tag" onclick="setSearch('Puffer Jacket')">Puffer Jacket</span>
+        <span class="tag" onclick="setSearch('LED Gadget')">LED Gadget</span>
+        <span class="tag" onclick="setSearch('Matcha')">Matcha</span>
+        <span class="tag" onclick="setSearch('Cable')">Cable</span>
+        <span class="tag" onclick="setSearch('Wellness')">Wellness</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">1,240+</div><div class="stat-label">ITEMS TRACKED</div></div>
+    <div class="stat-item"><div class="stat-num">48h</div><div class="stat-label">AVG DELIVERY</div></div>
+    <div class="stat-item"><div class="stat-num">3,800+</div><div class="stat-label">PRE-ORDERS</div></div>
+    <div class="stat-item"><div class="stat-num">99%</div><div class="stat-label">SOURCING RATE</div></div>
+  </div>
+
+  <!-- Product Grid -->
+  <div id="products-section" class="section">
+    <div class="section-head-row section-head">
+      <div>
+        <div class="badge" style="margin-bottom:12px">🔥 Trending Now</div>
+        <h2 id="grid-title">Pre-order Picks</h2>
+        <p class="muted" style="margin-top:8px">Updated hourly · <span class="ac" style="font-size:14px">Pre-order before stock runs out</span></p>
+      </div>
+      <div class="filter-bar" id="filter-bar">
+        <span class="tag active" data-cat="All" onclick="setCat('All',this)">All</span>
+        <span class="tag" data-cat="Fashion" onclick="setCat('Fashion',this)">Fashion</span>
+        <span class="tag" data-cat="Tech" onclick="setCat('Tech',this)">Tech</span>
+        <span class="tag" data-cat="Wellness" onclick="setCat('Wellness',this)">Wellness</span>
+        <span class="tag" data-cat="Kitchen" onclick="setCat('Kitchen',this)">Kitchen</span>
+      </div>
+    </div>
+    <div id="product-grid" class="product-grid"></div>
+    <div id="noresult-section" style="display:none">
+      <div class="noresult">
+        <div class="noresult-icon">🔍</div>
+        <h2 style="font-family:var(--fh);font-size:28px;font-weight:800;margin-bottom:12px" id="noresult-title">Not here yet</h2>
+        <p class="muted" style="margin-bottom:40px">We don't carry it yet — but we can find it for you.</p>
+      </div>
+      <div style="max-width:520px;margin:0 auto" id="findit-inline"></div>
+    </div>
+  </div>
+
+  <!-- How It Works -->
+  <div class="section" style="border-top:1px solid var(--border)">
+    <div class="section-head" style="text-align:center;max-width:600px;margin:0 auto 48px">
+      <div class="badge" style="margin-bottom:14px">The 80/20 Philosophy</div>
+      <h2>How Trend<span class="ac">8020</span> Works</h2>
+      <p class="muted" style="margin:12px auto 0">Pareto's principle applied to trend-hunting. We find the 20% of viral products that will make up 80% of next month's demand.</p>
+    </div>
+    <div class="hiw-grid">
+      <div class="hiw-card">
+        <span class="hiw-num">1</span>
+        <span class="hiw-icon">📡</span>
+        <div class="hiw-title">We Monitor 24/7</div>
+        <p class="hiw-desc">Our system tracks TikTok, Instagram Reels, Pinterest &amp; Twitter for sudden spikes in product searches and saves.</p>
+      </div>
+      <div class="hiw-card">
+        <span class="hiw-num">2</span>
+        <span class="hiw-icon">⚡</span>
+        <div class="hiw-title">Viral Score Algorithm</div>
+        <p class="hiw-desc">The 80/20 rule: 20% of trends drive 80% of sales. We filter the noise and surface only what's genuinely going viral.</p>
+      </div>
+      <div class="hiw-card">
+        <span class="hiw-num">3</span>
+        <span class="hiw-icon">📦</span>
+        <div class="hiw-title">Pre-order &amp; Source</div>
+        <p class="hiw-desc">You pre-order at a locked-in price. We confirm supply from verified BD importers within 48 hours of your order.</p>
+      </div>
+      <div class="hiw-card">
+        <span class="hiw-num">4</span>
+        <span class="hiw-icon">🚀</span>
+        <div class="hiw-title">Fast Delivery</div>
+        <p class="hiw-desc">Delivered to your door anywhere in Bangladesh. Payment via bKash/Nagad only after we confirm availability.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA Banner -->
+  <div style="max-width:1240px;margin:0 auto 80px;padding:0 24px">
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r20);padding:48px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;position:relative;overflow:hidden">
+      <div style="position:absolute;right:-60px;top:-40px;width:280px;height:280px;background:radial-gradient(circle,rgba(0,245,160,.06),transparent 65%);pointer-events:none"></div>
+      <div>
+        <div class="badge" style="margin-bottom:12px">Saw it on TikTok?</div>
+        <h2 style="font-family:var(--fh);font-size:28px;font-weight:800;letter-spacing:-.03em;margin-bottom:8px">Can't find it? <span class="ac">We'll source it.</span></h2>
+        <p class="muted" style="max-width:440px;line-height:1.8">Upload a screenshot of any product you spotted on social media. We'll track it down and notify you when it's ready to pre-order.</p>
+      </div>
+      <button class="btn btn-ac btn-lg" onclick="showPage('request')">Request an Item →</button>
+    </div>
+  </div>
+
+</div><!-- /page-home -->
+
+<!-- ══════════════════════════════════════════
+     PAGE: REQUEST ITEM
+══════════════════════════════════════════ -->
+<div id="page-request" class="page">
+  <div class="request-wrap">
+    <div class="badge fu" style="margin-bottom:16px;animation-delay:.05s">Find It For Me</div>
+    <h1 class="fu" style="font-family:var(--fh);font-size:clamp(30px,5vw,54px);font-weight:800;letter-spacing:-.04em;margin-bottom:14px;animation-delay:.1s;line-height:1.0">
+      Saw it online.<br><span class="ac">Can't find it?</span>
+    </h1>
+    <p class="muted fu" style="margin-bottom:40px;line-height:1.8;font-size:16px;animation-delay:.16s">
+      Upload a screenshot from TikTok, Instagram, or anywhere. We'll track down the exact product and notify you when it's ready to pre-order in Bangladesh.
+    </p>
+    <div id="request-form-wrap" class="fu" style="animation-delay:.22s"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PREORDER MODAL
+══════════════════════════════════════════ -->
+<div id="modal-bg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-inner" id="modal-inner"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="nav-logo" style="margin-bottom:14px">
+        <div class="nav-logo-box"><span>T</span></div>
+        <span class="nav-brand" style="font-size:15px">Trend<span class="ac">8020</span></span>
+      </div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.8;max-width:240px">Bangladesh's first viral trend pre-order platform. Powered by the 80/20 rule.</p>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <div style="width:34px;height:34px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer">📘</div>
+        <div style="width:34px;height:34px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer">📸</div>
+        <div style="width:34px;height:34px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer">🎵</div>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">SHOP</div>
+      <span class="footer-link" onclick="showPage('home')">Trending Now</span>
+      <span class="footer-link">Fashion</span>
+      <span class="footer-link">Tech &amp; Gadgets</span>
+      <span class="footer-link">Wellness</span>
+      <span class="footer-link">Kitchen</span>
+    </div>
+    <div>
+      <div class="footer-col-title">SUPPORT</div>
+      <span class="footer-link" onclick="document.querySelector('#hiw-grid')?.scrollIntoView()">How It Works</span>
+      <span class="footer-link" onclick="showPage('request')">Request an Item</span>
+      <span class="footer-link">Track Order</span>
+      <span class="footer-link">FAQ</span>
+      <span class="footer-link">Returns Policy</span>
+    </div>
+    <div>
+      <div class="footer-col-title">CONTACT</div>
+      <span class="footer-link">📱 bKash: 01711-XXXXXX</span>
+      <span class="footer-link">💬 WhatsApp: 01711-XXXXXX</span>
+      <span class="footer-link">✉️ hello@trend8020.com</span>
+      <div style="margin-top:16px">
+        <div class="badge badge-amber" style="font-size:10px">Dhaka · Chittagong · Sylhet</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Trend8020 · Made in Bangladesh 🇧🇩</span>
+    <span class="footer-copy">Payment via bKash · Nagad · Rocket</span>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const PRODUCTS=[
+  {id:1,name:"Arc'teryx Viral Puffer",cat:"Fashion",price:20790,originalPrice:26400,viralScore:98,viralTag:"TikTok Exploding",img:"https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=600&q=80",tags:["Outerwear","Winter"],badge:"🔥 #1 Trending",stock:12},
+  {id:2,name:"LED Acupressure Mat",cat:"Wellness",price:8140,originalPrice:10890,viralScore:94,viralTag:"Viral on Reels",img:"https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80",tags:["Health","Sleep"],badge:"⚡ Rising Fast",stock:7},
+  {id:3,name:"Magnetic Cable Organizer",cat:"Tech",price:3190,originalPrice:4950,viralScore:91,viralTag:"ProductHunt #1",img:"https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=600&q=80",tags:["Desk","Productivity"],badge:"💡 Staff Pick",stock:22},
+  {id:4,name:"Linen Oversized Blazer",cat:"Fashion",price:13090,originalPrice:17600,viralScore:89,viralTag:"Pinterest Viral",img:"https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&q=80",tags:["Fashion","Formal"],badge:"🌟 Hot Pick",stock:5},
+  {id:5,name:"Ceramic Espresso Set",cat:"Kitchen",price:7150,originalPrice:9350,viralScore:87,viralTag:"Food TikTok",img:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80",tags:["Coffee","Aesthetic"],badge:"☕ Top Seller",stock:18},
+  {id:6,name:"Portable UV Sterilizer",cat:"Tech",price:5390,originalPrice:7700,viralScore:85,viralTag:"Twitter Buzz",img:"https://images.unsplash.com/photo-1584515933487-779824d29309?w=600&q=80",tags:["Health","Travel"],badge:"🛡 Trending",stock:31},
+  {id:7,name:"Matcha Starter Kit",cat:"Kitchen",price:4290,originalPrice:5500,viralScore:83,viralTag:"Wellness TikTok",img:"https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&q=80",tags:["Matcha","Health"],badge:"🍵 Rising",stock:14},
+  {id:8,name:"Posture Corrector Pro",cat:"Wellness",price:2990,originalPrice:3800,viralScore:80,viralTag:"Reels Viral",img:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80",tags:["Posture","Office"],badge:"💪 Trending",stock:9},
+];
+
+let currentCat="All";
+let currentSearch="";
+let selectedProduct=null;
+
+/* ═══════════════════════════════════════════
+   NAV / PAGE SWITCHING
+═══════════════════════════════════════════ */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('nl-'+p)?.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(p==='request') renderRequestForm('request-form-wrap');
+  if(p==='home' && !document.getElementById('product-grid').innerHTML) renderGrid();
+}
+
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40);
+});
+
+/* ═══════════════════════════════════════════
+   FILTER / SEARCH
+═══════════════════════════════════════════ */
+function setCat(cat,el){
+  currentCat=cat;
+  document.querySelectorAll('#filter-bar .tag').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid();
+}
+function filterProducts(){
+  currentSearch=document.getElementById('search-input').value.trim();
+  renderGrid();
+}
+function setSearch(q){
+  document.getElementById('search-input').value=q;
+  currentSearch=q;
+  currentCat='All';
+  document.querySelectorAll('#filter-bar .tag').forEach(t=>t.classList.toggle('active',t.dataset.cat==='All'));
+  scrollToGrid();
+  renderGrid();
+}
+function scrollToGrid(){
+  document.getElementById('products-section').scrollIntoView({behavior:'smooth'});
+  renderGrid();
+}
+
+function getFiltered(){
+  return PRODUCTS.filter(p=>{
+    const catOk=currentCat==='All'||p.cat===currentCat;
+    const q=currentSearch.toLowerCase();
+    const searchOk=!q||p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||p.tags.some(t=>t.toLowerCase().includes(q))||p.viralTag.toLowerCase().includes(q);
+    return catOk&&searchOk;
+  });
+}
+
+/* ═══════════════════════════════════════════
+   VIRAL SCORE COLOR
+═══════════════════════════════════════════ */
+function scoreColor(s){return s>=95?'#ff4d4d':s>=88?'#ff9900':s>=80?'#00F5A0':'#888'}
+
+/* ═══════════════════════════════════════════
+   RENDER PRODUCT GRID
+═══════════════════════════════════════════ */
+function renderGrid(){
+  const grid=document.getElementById('product-grid');
+  const noResult=document.getElementById('noresult-section');
+  const filtered=getFiltered();
+
+  if(!filtered.length){
+    grid.innerHTML='';
+    grid.style.display='none';
+    noResult.style.display='block';
+    document.getElementById('noresult-title').textContent=currentSearch?`No results for "${currentSearch}"`:'Nothing in this category yet';
+    renderFindItInline('findit-inline');
+    return;
+  }
+  noResult.style.display='none';
+  grid.style.display='grid';
+
+  grid.innerHTML=filtered.map((p,i)=>`
+    <div class="pcard" style="animation-delay:${i*0.07}s" onclick="openPreorder(${p.id})">
+      <div class="pcard-img">
+        <img src="${p.img}" alt="${p.name}" loading="lazy"/>
+        <div class="pcard-badge">${p.badge}</div>
+        ${p.stock<10?`<div class="pcard-stock"><span class="badge-red">Only ${p.stock} left</span></div>`:''}
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-tags">${p.tags.map(t=>`<span class="tag" style="pointer-events:none">${t}</span>`).join('')}</div>
+        <div class="pcard-name">${p.name}</div>
+        <div class="viral-bar-wrap">
+          <div class="viral-bar-top">
+            <span class="viral-bar-label">VIRAL SCORE</span>
+            <span class="viral-bar-score" style="color:${scoreColor(p.viralScore)}">${p.viralScore}</span>
+          </div>
+          <div class="viral-bar-track">
+            <div class="viral-bar-fill" style="width:${p.viralScore}%;background:${scoreColor(p.viralScore)}"></div>
+          </div>
+        </div>
+        <div style="margin-top:6px"><span class="badge" style="font-size:10px">${p.viralTag}</span></div>
+        <div class="pcard-footer">
+          <div>
+            <span class="pcard-price">৳${p.price.toLocaleString()}</span>
+            <span class="pcard-original">৳${p.originalPrice.toLocaleString()}</span>
+          </div>
+          <button class="btn btn-ac btn-sm" onclick="event.stopPropagation();openPreorder(${p.id})">Pre-order</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════
+   FIND IT FOR ME — inline & page versions
+═══════════════════════════════════════════ */
+function renderFindItInline(targetId){
+  const el=document.getElementById(targetId);
+  if(!el||el.dataset.rendered) return;
+  el.dataset.rendered='1';
+  el.innerHTML=buildFindItHTML('inline');
+  bindFindIt(el,'inline');
+}
+function renderRequestForm(targetId){
+  const el=document.getElementById(targetId);
+  if(!el) return;
+  el.innerHTML=buildFindItHTML('page');
+  bindFindIt(el,'page');
+}
+function buildFindItHTML(mode){
+  return`
+<div class="req-card">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+    <div class="req-icon">📸</div>
+    <div>
+      <div style="font-family:var(--fh);font-size:16px;font-weight:700;margin-bottom:3px">Can't find it? We'll source it.</div>
+      <div style="font-size:12px;color:var(--text2)">Upload screenshot · We track it · You pre-order</div>
+    </div>
+  </div>
+  <div class="drop-zone" id="dz-${mode}" onclick="document.getElementById('fi-file-${mode}').click()"
+    ondragover="event.preventDefault();this.classList.add('over')"
+    ondragleave="this.classList.remove('over')"
+    ondrop="handleDrop(event,'${mode}')">
+    <input type="file" id="fi-file-${mode}" style="display:none" accept="image/*" onchange="handleFileSelect(event,'${mode}')"/>
+    <div id="dz-inner-${mode}">
+      <div style="font-size:26px;margin-bottom:8px">⬆️</div>
+      <div style="color:var(--text2);font-size:14px;margin-bottom:4px">Drop your screenshot here</div>
+      <div style="color:var(--text3);font-size:12px">PNG, JPG · Max 10MB</div>
+    </div>
+  </div>
+  <div class="prog-bar" id="prog-${mode}" style="display:none"><div class="prog-fill" id="prog-fill-${mode}" style="width:0%"></div></div>
+  <div class="field">
+    <label class="field-label">CONTACT (bKash / WhatsApp / Imo)</label>
+    <div class="field-row">
+      <div class="field">
+        <select id="fi-method-${mode}" class="field-input">
+          <option>bKash</option><option>Nagad</option><option>WhatsApp</option><option>Imo</option>
+        </select>
+      </div>
+      <div class="field" style="flex:2">
+        <input id="fi-number-${mode}" class="field-input" placeholder="01XXXXXXXXX"/>
+      </div>
+    </div>
+  </div>
+  <div class="field">
+    <label class="field-label">DESCRIBE THE ITEM</label>
+    <textarea id="fi-desc-${mode}" class="field-input" placeholder="Where you saw it (TikTok, Instagram…), colour, size, approx price…"></textarea>
+  </div>
+  <div id="fi-err-${mode}" class="error-msg" style="display:none"></div>
+  <button class="btn btn-ac btn-full" id="fi-btn-${mode}" onclick="submitFindIt('${mode}')">📩 Submit Request</button>
+  <div id="fi-success-${mode}" style="display:none" class="success-state">
+    <div style="font-size:32px;margin-bottom:12px">✅</div>
+    <div style="font-family:var(--fh);font-weight:800;font-size:18px;color:var(--ac);margin-bottom:8px">Request Sent!</div>
+    <div style="font-size:13px;color:var(--text2)" id="fi-success-msg-${mode}"></div>
+  </div>
+</div>`;
+}
+function bindFindIt(el,mode){
+  // file state lives on the element
+  el._file=null;
+}
+function handleDrop(e,mode){
+  e.preventDefault();
+  document.getElementById('dz-'+mode).classList.remove('over');
+  const f=e.dataTransfer.files[0];
+  if(f) applyFile(f,mode);
+}
+function handleFileSelect(e,mode){
+  const f=e.target.files[0];
+  if(f) applyFile(f,mode);
+}
+function applyFile(f,mode){
+  const inner=document.getElementById('dz-inner-'+mode);
+  const dz=document.getElementById('dz-'+mode);
+  dz.classList.add('filled');
+  dz.dataset.file=f.name;
+  dz._fileRef=f;
+  inner.innerHTML=`<div style="font-size:14px;color:var(--ac);font-weight:700;margin-bottom:4px">✓ ${f.name}</div><div style="font-size:12px;color:var(--text3)">Click to replace</div>`;
+}
+function submitFindIt(mode){
+  const number=document.getElementById('fi-number-'+mode).value.trim();
+  const method=document.getElementById('fi-method-'+mode).value;
+  const desc=document.getElementById('fi-desc-'+mode).value.trim();
+  const errEl=document.getElementById('fi-err-'+mode);
+  const btn=document.getElementById('fi-btn-'+mode);
+  const successEl=document.getElementById('fi-success-'+mode);
+  const successMsg=document.getElementById('fi-success-msg-'+mode);
+
+  if(!number){errEl.style.display='block';errEl.textContent='Please enter your contact number.';return;}
+  errEl.style.display='none';
+  btn.disabled=true;
+  btn.textContent='Submitting…';
+
+  // Simulate upload progress then success
+  const prog=document.getElementById('prog-'+mode);
+  const fill=document.getElementById('prog-fill-'+mode);
+  const dz=document.getElementById('dz-'+mode);
+  if(dz._fileRef){
+    prog.style.display='block';
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=Math.random()*18+8;
+      fill.style.width=Math.min(p,100)+'%';
+      if(p>=100){clearInterval(iv);prog.style.display='none';finish();}
+    },120);
+  } else {
+    setTimeout(finish,800);
+  }
+  function finish(){
+    btn.style.display='none';
+    dz.style.display='none';
+    prog.style.display='none';
+    document.querySelectorAll(`#fi-method-${mode},#fi-number-${mode},#fi-desc-${mode}`).forEach(e=>e.closest('.field').style.display='none');
+    successEl.style.display='block';
+    const ref=Math.random().toString(36).slice(2,10).toUpperCase();
+    successMsg.innerHTML=`Ref: <strong style="font-family:monospace;color:var(--text)">${ref}</strong><br>We'll contact you via <strong style="color:var(--text)">${method}</strong> on <strong style="color:var(--text)">${number}</strong> within 24 hours.`;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   PRE-ORDER MODAL
+═══════════════════════════════════════════ */
+function openPreorder(id){
+  selectedProduct=PRODUCTS.find(p=>p.id===id);
+  if(!selectedProduct) return;
+  renderModalForm();
+  document.getElementById('modal-bg').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal-bg').classList.remove('open');
+  document.body.style.overflow='';
+  selectedProduct=null;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function renderModalForm(){
+  const p=selectedProduct;
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="modal-head">
+      <div>
+        <div style="font-family:var(--fh);font-size:20px;font-weight:800;margin-bottom:4px">Pre-order Details</div>
+        <div style="font-size:12px;color:var(--text2)">Fill in delivery info · Payment via mobile banking</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="prod-pill">
+      <img src="${p.img}" alt="${p.name}"/>
+      <div>
+        <div style="font-family:var(--fh);font-weight:700;font-size:14px;margin-bottom:4px">${p.name}</div>
+        <div style="font-family:var(--fh);font-weight:800;font-size:16px;color:var(--ac)">৳${p.price.toLocaleString()}</div>
+      </div>
+    </div>
+    <div class="notice">
+      <span class="notice-icon">⚠️</span>
+      <span>This is a <strong>Pre-order</strong>. Payment will be verified via <strong>bKash / Nagad</strong> after we confirm availability. No charge until confirmation.</span>
+    </div>
+    <div class="field"><label class="field-label">FULL NAME</label><input id="m-name" class="field-input" placeholder="Your full name"/></div>
+    <div class="field"><label class="field-label">PHONE (bKash / WhatsApp)</label><input id="m-phone" class="field-input" placeholder="01XXXXXXXXX"/></div>
+    <div class="field-row field">
+      <div class="field"><label class="field-label">DELIVERY ADDRESS</label><input id="m-address" class="field-input" placeholder="House, Road, Area"/></div>
+      <div class="field"><label class="field-label">CITY</label><input id="m-city" class="field-input" placeholder="Dhaka / Sylhet…"/></div>
+    </div>
+    <div class="field">
+      <label class="field-label">PAYMENT METHOD</label>
+      <div class="pay-btns">
+        <button class="pay-btn active" onclick="setPay(this)">bKash</button>
+        <button class="pay-btn" onclick="setPay(this)">Nagad</button>
+        <button class="pay-btn" onclick="setPay(this)">Rocket</button>
+      </div>
+    </div>
+    <div class="field"><label class="field-label">NOTES (optional)</label><textarea id="m-notes" class="field-input" placeholder="Size, colour, special requests…"></textarea></div>
+    <div id="m-err" class="error-msg" style="display:none"></div>
+    <button class="btn btn-ac btn-full btn-lg" id="m-submit" onclick="submitOrder()">Confirm Pre-order →</button>
+  `;
+}
+function setPay(btn){
+  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function submitOrder(){
+  const name=document.getElementById('m-name').value.trim();
+  const phone=document.getElementById('m-phone').value.trim();
+  const address=document.getElementById('m-address').value.trim();
+  const city=document.getElementById('m-city').value.trim();
+  const method=document.querySelector('.pay-btn.active')?.textContent||'bKash';
+  const notes=document.getElementById('m-notes')?.value.trim();
+  const errEl=document.getElementById('m-err');
+  const btn=document.getElementById('m-submit');
+
+  if(!name||!phone||!address){
+    errEl.style.display='block';
+    errEl.textContent='Please fill in name, phone, and address.';
+    return;
+  }
+  errEl.style.display='none';
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span>';
+
+  setTimeout(()=>{
+    const orderId=Math.random().toString(36).slice(2,10).toUpperCase();
+    const p=selectedProduct;
+    document.getElementById('modal-inner').innerHTML=`
+      <div style="text-align:center;padding:8px 0 12px">
+        <div class="success-icon">🎉</div>
+        <div style="font-family:var(--fh);font-size:22px;font-weight:800;color:var(--ac);margin-bottom:10px">Pre-order Confirmed!</div>
+        <p style="color:var(--text2);margin-bottom:24px;line-height:1.8;font-size:14px">
+          We'll contact <strong style="color:var(--text)">${phone}</strong> via <strong style="color:var(--text)">${method}</strong>
+          to verify payment for <strong style="color:var(--text)">${p.name}</strong>.
+        </p>
+        <div class="order-summary">
+          ${[['Order ID',orderId],['Product',p.name],['Price','৳'+p.price.toLocaleString()],['Customer',name],['Contact',phone],['Payment',method],['City',city||'—']].map(([k,v])=>`
+          <div class="summary-row"><span class="summary-key">${k}</span><span class="summary-val">${v}</span></div>`).join('')}
+        </div>
+        <button class="btn btn-ac btn-full" onclick="closeModal()">Done</button>
+      </div>`;
+  },1200);
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+renderGrid();
+</script>
+</body>
+</html>
